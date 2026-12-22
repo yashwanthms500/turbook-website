@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Find and book nearby sports turf slots." />
+  <title>TurfBook — Find your game</title>
+
+  <style>
+    :root {
+      --green: #16794b;
+      --green-dark: #105d39;
+      --mint: #e8f5ed;
+      --ink: #17231d;
+      --muted: #6c7971;
+      --line: #e7ece8;
+      --surface: #ffffff;
+      --background: #f7f9f7;
+      --orange: #ffb84d;
+      --shadow: 0 16px 44px rgba(20, 48, 33, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--background);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .container {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.7px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: white;
+      background: var(--green);
+      border-radius: 12px;
+      font-size: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: #526057;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover { color: var(--green); }
+
+    .nav-cta, .primary-button {
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--green);
+      font-weight: 700;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .nav-cta {
+      padding: 11px 17px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .nav-cta:hover, .primary-button:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 76px 0 82px;
+      color: white;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(149, 221, 126, 0.35), transparent 27%),
+        linear-gradient(120deg, #104d32, #16794b 62%, #208954);
+    }
+
+    .hero::after {
+      content: "⚽";
+      position: absolute;
+      right: 9%;
+      bottom: -60px;
+      font-size: clamp(180px, 26vw, 340px);
+      opacity: 0.09;
+      transform: rotate(-18deg);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 30px;
+      color: #e4f7e9;
+      background: rgba(255,255,255,0.1);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      max-width: 680px;
+      margin: 20px 0 14px;
+      font-size: clamp(38px, 6vw, 64px);
+      line-height: 1.04;
+      letter-spacing: -2.6px;
+    }
+
+    .hero p {
+      max-width: 570px;
+      margin: 0;
+      color: #dceee2;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .search-panel {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr auto;
+      gap: 12px;
+      max-width: 920px;
+      margin-top: 35px;
+      padding: 13px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.18);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px 10px;
+      border-right: 1px solid var(--line);
+    }
+
+    .field:last-of-type { border-right: 0; }
+
+    .field label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 3px 0;
+      color: var(--ink);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font-size: 14px;
+    }
+
+    .search-button {
+      min-width: 130px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 11px;
+      color: white;
+      background: var(--green);
+      font-weight: 700;
+    }
+
+    .search-button:hover { background: var(--green-dark); }
+
+    main { padding: 58px 0 70px; }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .section-heading h2 {
+      margin: 0 0 7px;
+      font-size: clamp(25px, 4vw, 32px);
+      letter-spacing: -1px;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .results-count {
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .turf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .turf-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgba(25, 50, 35, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .turf-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .turf-photo {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 190px;
+      overflow: hidden;
+      color: white;
+      background: linear-gradient(135deg, #83bd75, #1c7047);
+      font-size: 66px;
+    }
+
+    .turf-photo::before, .turf-photo::after {
+      content: "";
+      position: absolute;
+      border: 2px solid rgba(255,255,255,0.35);
+      pointer-events: none;
+    }
+
+    .turf-photo::before {
+      inset: 18px 25%;
+      border-radius: 50%;
+    }
+
+    .turf-photo::after {
+      inset: 18px 12px;
+    }
+
+    .photo-2 { background: linear-gradient(135deg, #397e52, #173e2b); }
+    .photo-3 { background: linear-gradient(135deg, #83a74d, #305d34); }
+    .photo-4 { background: linear-gradient(135deg, #608d6d, #214d37); }
+    .photo-5 { background: linear-gradient(135deg, #a0b766, #447347); }
+    .photo-6 { background: linear-gradient(135deg, #52966b, #173f30); }
+
+    .photo-emoji {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.25));
+    }
+
+    .photo-tag {
+      position: absolute;
+      z-index: 2;
+      top: 13px;
+      left: 13px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      color: #23432d;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .card-content { padding: 17px; }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .card-title-row h3 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.3px;
+    }
+
+    .rating {
+      flex: 0 0 auto;
+      color: #986313;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .location {
+      margin: 8px 0 13px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      padding: 6px 9px;
+      border-radius: 20px;
+      color: #41604d;
+      background: #eef5f0;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+    }
+
+    .price {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .price small {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .book-button {
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .book-button:hover { background: var(--green-dark); }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 45px 20px;
+      border: 1px dashed #cbd8ce;
+      border-radius: 16px;
+      color: var(--muted);
+      background: white;
+      text-align: center;
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .how-section {
+      padding: 58px 0;
+      background: white;
+    }
+
+    .how-section h2, .bookings-section h2 {
+      margin: 0 0 25px;
+      font-size: 29px;
+      letter-spacing: -1px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .step {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fcfdfc;
+    }
+
+    .step-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      background: var(--mint);
+      font-size: 21px;
+    }
+
+    .step h3 { margin: 0 0 8px; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .bookings-section { padding: 55px 0 10px; }
+
+    .booking-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .booking-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .booking-item strong { display: block; margin-bottom: 5px; }
+    .booking-item span { color: var(--muted); font-size: 13px; }
+
+    .booking-status {
+      padding: 7px 10px;
+      border-radius: 20px;
+      color: var(--green-dark) !important;
+      background: var(--mint);
+      font-size: 12px !important;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .no-bookings {
+      padding: 20px;
+      color: var(--muted);
+      border: 1px dashed #cbd8ce;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 60px;
+      padding: 27px 0;
+      color: #dce9df;
+      background: #173d2b;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .footer-inner p { margin: 0; }
+
+    /* Booking modal */
+    .modal-backdrop {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(13, 28, 19, 0.62);
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: min(520px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 25px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .modal-header h2 { margin: 0 0 5px; font-size: 23px; }
+    .modal-header p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .close-button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 9px;
+      color: #536157;
+      background: #f0f3f1;
+      font-size: 20px;
+    }
+
+    .modal-form { margin-top: 22px; }
+
+    .modal-form > label {
+      display: block;
+      margin: 15px 0 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modal-form input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dce4de;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .modal-form input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22,121,75,0.1);
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 9px;
+    }
+
+    .slot-button {
+      padding: 10px 5px;
+      border: 1px solid #dce4de;
+      border-radius: 8px;
+      color: #435248;
+      background: white;
+      font-size: 12px;
+    }
+
+    .slot-button.selected {
+      border-color: var(--green);
+      color: var(--green-dark);
+      background: var(--mint);
+      font-weight: 800;
+    }
+
+    .slot-button:disabled {
+      color: #a4ada7;
+      background: #f3f4f3;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .confirm-button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--green);
+      font-weight: 750;
+    }
+
+    .confirm-button:disabled {
+      background: #a8b7ad;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      right: 20px;
+      bottom: 20px;
+      max-width: calc(100% - 40px);
+      padding: 14px 18px;
+      border-radius: 10px;
+      color: white;
+      background: #173d2b;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 850px) {
+      .turf-grid { grid-template-columns: repeat(2, 1fr); }
+      .search-panel { grid-template-columns: 1fr 1fr; }
+      .field:nth-child(2) { border-right: 0; }
+      .search-button { min-height: 46px; }
+    }
+
+    @media (max-width: 600px) {
+      .container { width: min(100% - 28px, 1120px); }
+      header { height: 66px; }
+      .nav-links { gap: 13px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { padding: 55px 0 60px; }
+      .hero h1 { letter-spacing: -1.5px; }
+      .hero p { font-size: 15px; }
+      .search-panel { grid-template-columns: 1fr; gap: 3px; padding: 11px; }
+      .field, .field:nth-child(2) {
+        padding: 9px 8px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .field:nth-child(3) { border-bottom: 0; }
+      .search-button { min-height: 45px; }
+      main { padding-top: 42px; }
+      .turf-grid, .steps { grid-template-columns: 1fr; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .turf-photo { height: 175px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .booking-item { align-items: flex-start; flex-direction: column; }
+      .slots { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#" aria-label="TurfBook home">
+        <span class="brand-mark">⚽</span>
+        <span>TurfBook</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#turfs">Find a turf</a>
+        <a href="#how-it-works">How it works</a>
+        <a class="nav-cta" href="#bookings">My bookings</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-content">
+      <span class="eyebrow">🏟️ Your next game starts here</span>
+      <h1>Find your turf.<br />Book your game.</h1>
+      <p>Discover sports turfs around you, choose a time that works, and get your team on the field.</p>
+
+      <form class="search-panel" id="searchForm">
+        <div class="field">
+          <label for="cityInput">City or area</label>
+          <input id="cityInput" type="text" placeholder="Try Bengaluru or Koramangala" />
+        </div>
+
+        <div class="field">
+          <label for="sportSelect">Sport</label>
+          <select id="sportSelect">
+            <option value="All">All sports</option>
+            <option value="Football">Football</option>
+            <option value="Cricket">Cricket</option>
+            <option value="Badminton">Badminton</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="searchDate">Date</label>
+          <input id="searchDate" type="date" />
+        </div>
+
+        <button class="search-button" type="submit">Search turfs</button>
+      </form>
+    </div>
+  </section>
+
+  <main class="container" id="turfs">
+    <div class="section-heading">
+      <div>
+        <h2>Popular turfs near you</h2>
+        <p>Explore local venues and find a slot for your next match.</p>
+      </div>
+      <span class="results-count" id="resultsCount"></span>
+    </div>
+
+    <div class="turf-grid" id="turfGrid"></div>
+
+    <section class="bookings-section" id="bookings">
+      <h2>My bookings</h2>
+      <div class="booking-list" id="bookingList"></div>
+    </section>
+  </main>
+
+  <section class="how-section" id="how-it-works">
+    <div class="container">
+      <h2>Book your game in three steps</h2>
+      <div class="steps">
+        <article class="step">
+          <div class="step-icon">🔎</div>
+          <h3>Find a nearby turf</h3>
+          <p>Search by city or area and filter venues by your favourite sport.</p>
+        </article>
+        <article class="step">
+          <div class="step-icon">🗓️</div>
+          <h3>Choose a time slot</h3>
+          <p>Select a date and an available time that works for your team.</p>
+        </article>
+        <article class="step">
+          <div class="step-icon">✅</div>
+          <h3>Confirm your booking</h3>
+          <p>Enter your details to save your booking and get ready to play.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <p><strong>TurfBook</strong> — Find your game, book your slot.</p>
+      <p>Demo project for a turf booking website.</p>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Book a turf</h2>
+          <p id="modalSubtitle"></p>
+        </div>
+        <button class="close-button" id="closeModal" type="button" aria-label="Close">×</button>
+      </div>
+
+      <form class="modal-form" id="bookingForm">
+        <label for="bookingName">Your name</label>
+        <input id="bookingName" type="text" placeholder="Enter your name" required />
+
+        <label for="bookingPhone">Phone number</label>
+        <input id="bookingPhone" type="tel" placeholder="Enter your phone number" required />
+
+        <label for="bookingDate">Choose a date</label>
+        <input id="bookingDate" type="date" required />
+
+        <label>Choose a time slot</label>
+        <div class="slots" id="slotList"></div>
+
+        <button class="confirm-button" id="confirmBooking" type="submit" disabled>
+          Select a time slot
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const turfs = [
+      {
+        id: 1,
+        name: "GreenField Arena",
+        area: "Koramangala, Bengaluru",
+        city: "Bengaluru",
+        sports: ["Football", "Cricket"],
+        price: 1200,
+        rating: "4.8",
+        tag: "Popular",
+        photo: "photo-1"
+      },
+      {
+        id: 2,
+        name: "KickOff Sports Hub",
+        area: "HSR Layout, Bengaluru",
+        city: "Bengaluru",
+        sports: ["Football"],
+        price: 1500,
+        rating: "4.7",
+        tag: "Top rated",
+        photo: "photo-2"
+      },
+      {
+        id: 3,
+        name: "The Boundary Turf",
+        area: "Whitefield, Bengaluru",
+        city: "Bengaluru",
+        sports: ["Cricket", "Football"],
+        price: 1000,
+        rating: "4.6",
+        tag: "Great value",
+        photo: "photo-3"
+      },
+      {
+        id: 4,
+        name: "Urban Play Arena",
+        area: "Andheri West, Mumbai",
+        city: "Mumbai",
+        sports: ["Football", "Badminton"],
+        price: 1300,
+        rating: "4.9",
+        tag: "Popular",
+        photo: "photo-4"
+      },
+      {
+        id: 5,
+        name: "KickZone Turf",
+        area: "Baner, Pune",
+        city: "Pune",
+        sports: ["Football", "Cricket"],
+        price: 900,
+        rating: "4.5",
+        tag: "Great value",
+        photo: "photo-5"
+      },
+      {
+        id: 6,
+        name: "PlayYard Sports",
+        area: "Gachibowli, Hyderabad",
+        city: "Hyderabad",
+        sports: ["Football", "Badminton"],
+        price: 1100,
+        rating: "4.7",
+        tag: "Top rated",
+        photo: "photo-6"
+      }
+    ];
+
+    const timeSlots = [
+      "6:00 AM – 7:00 AM",
+      "7:00 AM – 8:00 AM",
+      "8:00 AM – 9:00 AM",
+      "5:00 PM – 6:00 PM",
+      "6:00 PM – 7:00 PM",
+      "7:00 PM – 8:00 PM"
+    ];
+
+    const turfGrid = document.getElementById("turfGrid");
+    const resultsCount = document.getElementById("resultsCount");
+    const bookingModal = document.getElementById("bookingModal");
+    const bookingForm = document.getElementById("bookingForm");
+    const slotList = document.getElementById("slotList");
+    const confirmBooking = document.getElementById("confirmBooking");
+
+    let selectedTurf = null;
+    let selectedSlot = "";
+
+    function todayString() {
+      const today = new Date();
+      const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
+      return localDate.toISOString().slice(0, 10);
+    }
+
+    document.getElementById("searchDate").min = todayString();
+    document.getElementById("bookingDate").min = todayString();
+    document.getElementById("searchDate").value = todayString();
+
+    function renderTurfs(list) {
+      resultsCount.textContent = `${list.length} ${list.length === 1 ? "turf" : "turfs"} found`;
+
+      if (list.length === 0) {
+        turfGrid.innerHTML = `
+          <div class="empty-state">
+            <strong>No turfs found</strong>
+            Try another city, area, or sport.
+          </div>
+        `;
+        return;
+      }
+
+      turfGrid.innerHTML = list.map(turf => `
+        <article class="turf-card">
+          <div class="turf-photo ${turf.photo}">
+            <span class="photo-tag">${turf.tag}</span>
+            <span class="photo-emoji">⚽</span>
+          </div>
+          <div class="card-content">
+            <div class="card-title-row">
+              <h3>${turf.name}</h3>
+              <span class="rating">★ ${turf.rating}</span>
+            </div>
+            <p class="location">📍 ${turf.area}</p>
+            <div class="chips">
+              ${turf.sports.map(sport => `<span class="chip">${sport}</span>`).join("")}
+              <span class="chip">Changing rooms</span>
+            </div>
+            <div class="card-bottom">
+              <div class="price">₹${turf.price.toLocaleString("en-IN")} <small>/ hour</small></div>
+              <button class="book-button" type="button" data-turf-id="${turf.id}">Book slot</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      turfGrid.querySelectorAll(".book-button").forEach(button => {
+        button.addEventListener("click", () => {
+          const turf = turfs.find(item => item.id === Number(button.dataset.turfId));
+          openBooking(turf);
+        });
+      });
+    }
+
+    function filterTurfs() {
+      const searchText = document.getElementById("cityInput").value.trim().toLowerCase();
+      const sport = document.getElementById("sportSelect").value;
+
+      const filtered = turfs.filter(turf => {
+        const matchesLocation =
+          !searchText ||
+          turf.city.toLowerCase().includes(searchText) ||
+          turf.area.toLowerCase().includes(searchText);
+
+        const matchesSport = sport === "All" || turf.sports.includes(sport);
+        return matchesLocation && matchesSport;
+      });
+
+      renderTurfs(filtered);
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      filterTurfs();
+      document.getElementById("turfs").scrollIntoView({ behavior: "smooth" });
+    });
+
+    function openBooking(turf) {
+      selectedTurf = turf;
+      selectedSlot = "";
+
+      document.getElementById("modalTitle").textContent = `Book ${turf.name}`;
+      document.getElementById("modalSubtitle").textContent =
+        `${turf.area} · ₹${turf.price.toLocaleString("en-IN")} per hour`;
+
+      document.getElementById("bookingDate").value =
+        document.getElementById("searchDate").value || todayString();
+
+      document.getElementById("bookingName").value = "";
+      document.getElementById("bookingPhone").value = "";
+      confirmBooking.disabled = true;
+      confirmBooking.textContent = "Select a time slot";
+
+      slotList.innerHTML = "";
+      timeSlots.forEach((slot, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "slot-button";
+        button.textContent = slot;
+
+        if (index === 2) {
+          button.disabled = true;
+          button.title = "This demo slot is unavailable";
+        }
+
+        button.addEventListener("click", () => {
+          slotList.querySelectorAll(".slot-button").forEach(item => item.classList.remove("selected"));
+          button.classList.add("selected");
+          selectedSlot = slot;
+          confirmBooking.disabled = false;
+          confirmBooking.textContent = `Confirm booking · ₹${turf.price.toLocaleString("en-IN")}`;
+        });
+
+        slotList.appendChild(button);
+      });
+
+      bookingModal.classList.add("open");
+      document.getElementById("bookingName").focus();
+    }
+
+    function closeBooking() {
+      bookingModal.classList.remove("open");
+      selectedTurf = null;
+      selectedSlot = "";
+    }
+
+    document.getElementById("closeModal").addEventListener("click", closeBooking);
+
+    bookingModal.addEventListener("click", event => {
+      if (event.target === bookingModal) closeBooking();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && bookingModal.classList.contains("open")) {
+        closeBooking();
+      }
+    });
+
+    bookingForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      if (!selectedTurf || !selectedSlot) return;
+
+      const booking = {
+        id: Date.now(),
+        turfName: selectedTurf.name,
+        area: selectedTurf.area,
+        date: document.getElementById("bookingDate").value,
+        slot: selectedSlot,
+        name: document.getElementById("bookingName").value.trim(),
+        phone: document.getElementById("bookingPhone").value.trim(),
+        price: selectedTurf.price
+      };
+
+      const bookings = JSON.parse(localStorage.getItem("turfbook-bookings") || "[]");
+      bookings.unshift(booking);
+      localStorage.setItem("turfbook-bookings", JSON.stringify(bookings));
+
+      closeBooking();
+      renderBookings();
+      showToast("Booking saved! Your demo booking is confirmed.");
+      document.getElementById("bookings").scrollIntoView({ behavior: "smooth" });
+    });
+
+    function renderBookings() {
+      const bookingList = document.getElementById("bookingList");
+      const bookings = JSON.parse(localStorage.getItem("turfbook-bookings") || "[]");
+
+      if (bookings.length === 0) {
+        bookingList.innerHTML = `<div class="no-bookings">You have no bookings yet. Choose a turf to get started!</div>`;
+        return;
+      }
+
+      bookingList.replaceChildren();
+
+      bookings.forEach(booking => {
+        const item = document.createElement("article");
+        item.className = "booking-item";
+
+        const details = document.createElement("div");
+        const title = document.createElement("strong");
+        const info = document.createElement("span");
+
+        title.textContent = booking.turfName;
+        info.textContent = `${booking.area} · ${booking.date} · ${booking.slot} · ₹${booking.price.toLocaleString("en-IN")}`;
+
+        details.append(title, info);
+
+        const status = document.createElement("span");
+        status.className = "booking-status";
+        status.textContent = "Confirmed";
+
+        item.append(details, status);
+        bookingList.appendChild(item);
+      });
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    renderTurfs(turfs);
+    renderBookings();
+  </script>
+</body>
+</html>
